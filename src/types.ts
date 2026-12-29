@@ -1,240 +1,169 @@
-export type AiProviderId = string;
+export type StudioTab = 'chat' | 'team' | 'video' | 'settings';
 
-export type AppStage =
-  | 'intro'
-  | 'select_ais'
-  | 'login'
-  | 'menu'
-  | 'workspace'
-  | 'settings';
+export type ProviderId = 'gemini' | 'chatgpt' | 'claude' | 'deepseek' | 'grok' | 'qwen';
 
-export type CooldownDurationHours = 1 | 3 | 5;
-
-export interface AiProviderConfig {
-  id: AiProviderId;
+export interface ProviderMeta {
+  id: ProviderId;
   name: string;
-  shortName: string;
-  url: string;
-  host: string;
-  tagline: string;
-  isCustom?: boolean;
+  builtIn?: boolean;
+  defaultBaseUrl: string;
+  defaultModel: string;
+  accentClass: string;
 }
 
-export interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: number;
-}
-
-export interface ContextEntry {
-  id: string;
-  title: string;
-  content: string;
-  sourceProvider: AiProviderId | 'manual';
-  createdAt: number;
-}
-
-export interface TeamStepConfig {
-  id: string;
-  roleName: string;
-  providerId: AiProviderId;
-  instruction: string;
-}
-
-export interface ProjectRecord {
-  id: string;
-  name: string;
-  goal: string;
-  contextLog: ContextEntry[];
-  fallbackOrder: AiProviderId[];
-  teamSteps: TeamStepConfig[];
-  createdAt: number;
-  updatedAt: number;
-}
-
-export interface CooldownState {
-  expiresAt: number;
-  reason?: string;
-}
-
-export type CooldownMap = Record<AiProviderId, CooldownState | undefined>;
-
-export type AccountLoginStatus = 'connected' | 'not_signed_in';
-
-export type AccountLoginMap = Record<AiProviderId, AccountLoginStatus | undefined>;
-
-export type DesktopSiteMap = Record<AiProviderId, boolean | undefined>;
-
-export type WorkspaceMode = 'unified' | 'tabs';
-
-export type UnifiedMessageKind = 'user' | 'assistant' | 'system_divider' | 'error';
-
-export interface UnifiedMessage {
-  id: string;
-  kind: UnifiedMessageKind;
-  content: string;
-  providerId?: AiProviderId;
-  roleLabel?: string;
-  timestamp: number;
-  failed?: boolean;
-  retryPrompt?: string;
-  viaBridge?: 'webview_bridge' | 'direct_endpoint' | 'manual_capture';
-}
-
-export type UnifiedThreadMap = Record<string, UnifiedMessage[] | undefined>;
-
-export interface ProviderEndpointConfig {
-  baseUrl: string;
-  apiKey?: string;
-  model: string;
-}
-
-export type EndpointOverrideMap = Record<AiProviderId, ProviderEndpointConfig | undefined>;
-
-export interface AppSettings {
-  defaultCooldownHours: CooldownDurationHours;
-  autoCopyHandoff: boolean;
-  desktopSite: DesktopSiteMap;
-  endpointOverrides?: EndpointOverrideMap;
-}
-
-export type ThreadMap = Record<string, Record<AiProviderId, ChatMessage[] | undefined>>;
-
-export type DraftMap = Record<AiProviderId, string | undefined>;
-
-export interface HandoffBannerState {
-  id: string;
-  fromProvider: AiProviderId;
-  toProvider: AiProviderId;
-  prompt: string;
-  mode: 'limit' | 'team';
-  roleLabel?: string;
-  copiedToClipboard: boolean;
-}
-
-export const MAX_LRU_WEBVIEWS = 5;
-
-export const BUILT_IN_PROVIDERS: AiProviderConfig[] = [
+export const PROVIDERS: ProviderMeta[] = [
   {
     id: 'gemini',
     name: 'Gemini',
-    shortName: 'Gemini',
-    url: 'https://gemini.google.com/',
-    host: 'gemini.google.com',
-    tagline: 'Google AI Workspace',
+    builtIn: true,
+    defaultBaseUrl: '',
+    defaultModel: 'gemini-helium',
+    accentClass: 'text-sky-300 bg-sky-500/12 border-sky-500/30',
   },
   {
     id: 'chatgpt',
     name: 'ChatGPT',
-    shortName: 'ChatGPT',
-    url: 'https://chatgpt.com/',
-    host: 'chatgpt.com',
-    tagline: 'OpenAI Web Workspace',
+    defaultBaseUrl: 'https://api.openai.com/v1',
+    defaultModel: 'gpt-4o-mini',
+    accentClass: 'text-emerald-300 bg-emerald-500/12 border-emerald-500/30',
   },
   {
     id: 'claude',
     name: 'Claude',
-    shortName: 'Claude',
-    url: 'https://claude.ai/',
-    host: 'claude.ai',
-    tagline: 'Anthropic Web Workspace',
+    defaultBaseUrl: 'https://openrouter.ai/api/v1',
+    defaultModel: 'anthropic/claude-3.5-sonnet',
+    accentClass: 'text-amber-300 bg-amber-500/12 border-amber-500/30',
   },
   {
     id: 'deepseek',
     name: 'DeepSeek',
-    shortName: 'DeepSeek',
-    url: 'https://chat.deepseek.com/',
-    host: 'chat.deepseek.com',
-    tagline: 'DeepSeek Chat',
+    defaultBaseUrl: 'https://api.deepseek.com/v1',
+    defaultModel: 'deepseek-chat',
+    accentClass: 'text-indigo-300 bg-indigo-500/12 border-indigo-500/30',
   },
   {
     id: 'grok',
     name: 'Grok',
-    shortName: 'Grok',
-    url: 'https://grok.com/',
-    host: 'grok.com',
-    tagline: 'xAI Web Workspace',
-  },
-  {
-    id: 'perplexity',
-    name: 'Perplexity',
-    shortName: 'Perplexity',
-    url: 'https://www.perplexity.ai/',
-    host: 'perplexity.ai',
-    tagline: 'Answer Engine',
+    defaultBaseUrl: 'https://api.x.ai/v1',
+    defaultModel: 'grok-2-latest',
+    accentClass: 'text-zinc-200 bg-zinc-500/15 border-zinc-400/30',
   },
   {
     id: 'qwen',
     name: 'Qwen',
-    shortName: 'Qwen',
-    url: 'https://chat.qwen.ai/',
-    host: 'chat.qwen.ai',
-    tagline: 'Qwen Chat',
-  },
-  {
-    id: 'kimi',
-    name: 'Kimi',
-    shortName: 'Kimi',
-    url: 'https://kimi.ai/',
-    host: 'kimi.ai',
-    tagline: 'Moonshot AI',
-  },
-  {
-    id: 'mistral',
-    name: 'Mistral Vibe',
-    shortName: 'Mistral',
-    url: 'https://chat.mistral.ai/',
-    host: 'chat.mistral.ai',
-    tagline: 'Mistral Chat',
-  },
-  {
-    id: 'copilot',
-    name: 'Microsoft Copilot',
-    shortName: 'Copilot',
-    url: 'https://copilot.microsoft.com/',
-    host: 'copilot.microsoft.com',
-    tagline: 'Microsoft AI',
-  },
-  {
-    id: 'meta_ai',
-    name: 'Meta AI',
-    shortName: 'Meta AI',
-    url: 'https://www.meta.ai/',
-    host: 'meta.ai',
-    tagline: 'Meta Assistant',
-  },
-  {
-    id: 'meta_muse',
-    name: 'Meta Muse',
-    shortName: 'Muse',
-    url: 'https://muse.ai/',
-    host: 'muse.ai',
-    tagline: 'Meta Muse Workspace',
+    defaultBaseUrl: 'https://openrouter.ai/api/v1',
+    defaultModel: 'qwen/qwen-2.5-72b-instruct',
+    accentClass: 'text-violet-300 bg-violet-500/12 border-violet-500/30',
   },
 ];
 
-export const AI_PROVIDERS: Record<string, AiProviderConfig> = Object.fromEntries(
-  BUILT_IN_PROVIDERS.map((provider) => [provider.id, provider]),
-);
+export const PROVIDER_MAP: Record<ProviderId, ProviderMeta> = Object.fromEntries(
+  PROVIDERS.map((p) => [p.id, p]),
+) as Record<ProviderId, ProviderMeta>;
 
-export const DEFAULT_ENABLED_PROVIDER_IDS: AiProviderId[] = BUILT_IN_PROVIDERS.map(
-  (p) => p.id,
-);
+export interface EndpointConfig {
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+}
 
-export const DEFAULT_FALLBACK_ORDER: AiProviderId[] = [
-  'chatgpt',
-  'claude',
-  'gemini',
-  'deepseek',
-  'grok',
-  'perplexity',
-  'qwen',
-  'kimi',
-  'mistral',
-  'copilot',
-  'meta_ai',
-  'meta_muse',
-];
+export type EndpointMap = Partial<Record<ProviderId, EndpointConfig>>;
 
-export const PROVIDER_LIST: AiProviderId[] = DEFAULT_ENABLED_PROVIDER_IDS;
+export interface ConnectionResult {
+  status: 'connected' | 'error' | 'testing' | 'untested' | 'unconfigured';
+  latencyMs?: number;
+  message?: string;
+}
+
+export type ConnectionMap = Partial<Record<ProviderId, ConnectionResult>>;
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'divider' | 'error';
+  content: string;
+  providerId?: ProviderId;
+  streaming?: boolean;
+  statusCode?: number;
+  retryPrompt?: string;
+  timestamp: number;
+}
+
+export type TeamPresetId = 'video' | 'code' | 'custom';
+
+export interface TeamStep {
+  id: string;
+  title: string;
+  role: string;
+  providerId: ProviderId;
+  instruction: string;
+  status: 'idle' | 'running' | 'done' | 'error';
+  output: string;
+  error?: string;
+}
+
+export type AspectRatio = '9:16' | '16:9' | '1:1';
+
+export type FilterPreset = 'normal' | 'cinema' | 'warm' | 'cool' | 'contrast' | 'bw';
+
+export type TextPresetStyle = 'viral_hook' | 'subtitle' | 'neon_title';
+
+export type SampleClipTheme = 'showcase' | 'neon' | 'sunset';
+
+export interface VideoClipItem {
+  id: string;
+  name: string;
+  kind: 'video' | 'image' | 'sample';
+  sourceUrl?: string;
+  sampleTheme?: SampleClipTheme;
+  color: string;
+  durationSec: number;
+  trimStartSec: number;
+  trimEndSec: number;
+  speed: number;
+  scale: number;
+  rotation: number;
+  opacity: number;
+  volume: number;
+}
+
+export interface TextOverlayItem {
+  id: string;
+  text: string;
+  style: TextPresetStyle;
+  color: string;
+  fontSize: number;
+  xPercent: number; // 0..100 horizontal center
+  yPercent: number; // 0..100 vertical center
+  startSec: number;
+  endSec: number;
+  opacity: number;
+}
+
+export interface AudioTrackItem {
+  id: string;
+  name: string;
+  sourceUrl?: string;
+  volume: number;
+  durationSec: number;
+}
+
+export interface FilterAdjustments {
+  preset: FilterPreset;
+  brightness: number; // 50..150
+  contrast: number;   // 50..150
+  saturation: number; // 0..200
+}
+
+export interface VideoDocument {
+  title: string;
+  aspectRatio: AspectRatio;
+  clips: VideoClipItem[];
+  overlays: TextOverlayItem[];
+  audio: AudioTrackItem | null;
+  filters: FilterAdjustments;
+}
+
+export type SelectedTimelineItem =
+  | { kind: 'clip'; id: string }
+  | { kind: 'text'; id: string }
+  | null;

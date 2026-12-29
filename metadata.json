@@ -1,6 +1,6 @@
 {
   "name": "AI Relay Hub",
-  "description": "Multi-AI project workspace connecting Gemini, ChatGPT, and Claude with persistent tabs, auto handoff, cooldown routing, team relay pipelines, and exportable Android Kotlin/Compose source.",
+  "description": "Live multi-AI web workspace connecting built-in Gemini and OpenAI-compatible models with streaming chat, automatic failover handoff, team relay pipelines, Video Studio, and Code Workspace.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,7 +1,7 @@
-import { AiProviderId } from '../types';
+import { ProviderId } from '../types';
 
 interface ProviderIconProps {
-  providerId: AiProviderId;
+  providerId: ProviderId | string;
   className?: string;
 }
 
